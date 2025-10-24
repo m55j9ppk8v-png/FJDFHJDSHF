@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Escambia County Florida Live Bait Shops</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+            animation: fadeIn 1s ease-in;
+        }
+        
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .subtitle {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        
+        .search-box {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        #searchInput {
+            width: 100%;
+            padding: 12px;
+            font-size: 16px;
+            border: 2px solid #667eea;
+            border-radius: 5px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+        
+        #searchInput:focus {
+            border-color: #764ba2;
+        }
+        
+        .filter-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .filter-btn {
+            background: white;
+            color: #667eea;
+            border: 2px solid #667eea;
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+        
+        .filter-btn:hover, .filter-btn.active {
+            background: #667eea;
+            color: white;
+        }
+        
+        .shops-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+            gap: 25px;
+            animation: fadeIn 1.5s ease-in;
+        }
+        
+        .shop-card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+            cursor: pointer;
+        }
+        
+        .shop-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0,0,0,0.2);
+        }
+        
+        .shop-name {
+            color: #667eea;
+            font-size: 1.4em;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+        
+        .shop-info {
+            color: #555;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: start;
+            line-height: 1.6;
+        }
+        
+        .shop-info strong {
+            min-width: 70px;
+            color: #333;
+            flex-shrink: 0;
+        }
+        
+        .shop-info a {
+            color: #667eea;
+            text-decoration: none;
+        }
+        
+        .shop-info a:hover {
+            text-decoration: underline;
+        }
+        
+        .hours-badge {
+            background: #4CAF50;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 12px;
+            font-size: 0.85em;
+            display: inline-block;
+            margin-bottom: 10px;
+        }
+        
+        .tag {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 0.85em;
+            margin-top: 10px;
+            margin-right: 5px;
+        }
+        
+        .specialty-tag {
+            background: #ff6b6b;
+        }
+        
+        .location-badge {
+            background: #9b59b6;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 12px;
+            font-size: 0.8em;
+            margin-left: 10px;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @media (max-width: 768px) {
+            h1 { font-size: 2em; }
+            .shops-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎣 Escambia County Live Bait Shops</h1>
+            <p class="subtitle">Your guide to bait shops in Pensacola & Gulf Breeze</p>
+        </header>
+        
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="Search by name, location, or bait type...">
+        </div>
+        
+        <div class="filter-buttons">
+            <button class="filter-btn active" data-filter="all">All Shops</button>
+            <button class="filter-btn" data-filter="Pensacola">Pensacola</button>
+            <button class="filter-btn" data-filter="Gulf Breeze">Gulf Breeze</button>
+            <button class="filter-btn" data-filter="early">Early Opening (6 AM)</button>
+        </div>
+        
+        <div class="shops-grid" id="shopsGrid"></div>
+    </div>
+
+    <script>
+        const shops = [
+            {
+                name: "Barnacle Bob's Bait & Tackle",
+                address: "10870 Lillian Hwy, Pensacola, FL 32506",
+                phone: "(850) 741-2365",
+                city: "Pensacola",
+                hours: "Mon–Sun: 6:00 AM – 6:00 PM",
+                earlyOpening: true,
+                baitTypes: ["Live Shrimp", "Minnows", "Crickets", "Tackle"],
+                pricing: "Call for current prices",
+                website: null
+            },
+            {
+                name: "Entertainer Bait & Tackle",
+                address: "13506 Perdido Key Dr, Pensacola, FL 32507",
+                phone: "(850) 417-0588",
+                city: "Pensacola",
+                hours: "Open daily",
+                earlyOpening: false,
+                baitTypes: ["Live Bait", "Frozen Bait", "Rods & Reels", "Tackle", "Apparel"],
+                pricing: "Call for current prices",
+                website: null
+            },
+            {
+                name: "Outcast Tackle & Marine",
+                address: "3520 Barrancas Ave, Pensacola, FL 32507",
+                phone: "(850) 457-1450",
+                city: "Pensacola",
+                hours: "Mon–Sun: 6:00 AM – 7:00 PM",
+                earlyOpening: true,
+                baitTypes: ["Live Bait", "Saltwater Fishing Gear", "Marine Supplies"],
+                pricing: "Call for current prices",
+                website: "outcasttackleandmarine.com",
+                specialty: "Saltwater Specialists"
+            },
+            {
+                name: "Gulf Breeze Bait & Tackle",
+                address: "1010 Gulf Breeze Pkwy, Gulf Breeze, FL 32561",
+                phone: "(850) 932-2212",
+                city: "Gulf Breeze",
+                hours: "Open daily",
+                earlyOpening: false,
+                baitTypes: ["Live Shrimp", "Fiddler Crabs", "Sand Fleas", "Full Tackle Line"],
+                pricing: "Call for current prices",
+                website: null
+            },
+            {
+                name: "Gray's Tackle",
+                address: "100 Sorrento Rd, Pensacola, FL 32507",
+                phone: "(850) 453-3474",
+                city: "Pensacola",
+                hours: "Mon–Sat: 6:00 AM – 6:00 PM",
+                earlyOpening: true,
+                baitTypes: ["Live Bait", "Frozen Bait", "Rods", "Reels", "Apparel"],
+                pricing: "Call for current prices",
+                website: null
+            },
+            {
+                name: "Lost Key Outdoors",
+                address: "12890 Gulf Beach Hwy, Pensacola, FL 32507",
+                phone: "(850) 361-1145",
+                city: "Pensacola",
+                hours: "Open daily",
+                earlyOpening: false,
+                baitTypes: ["Fishing Supplies", "Outdoor Gear"],
+                pricing: "Call for current prices",
+                website: "lostkeyoutdoors.com"
+            },
+            {
+                name: "Lures Over Live Bait LLC",
+                address: "3603 N Palafox St, Pensacola, FL 32505",
+                phone: "Call for info",
+                city: "Pensacola",
+                hours: "Call for hours",
+                earlyOpening: false,
+                baitTypes: ["Artificial Lures", "Fishing Gear"],
+                pricing: "Call for current prices",
+                website: null,
+                specialty: "Artificial Lure Specialists"
+            },
+            {
+                name: "Hometown Outdoors",
+                address: "104 E Nine Mile Rd, Pensacola, FL 32534",
+                phone: "Call for info",
+                city: "Pensacola",
+                hours: "Call for hours",
+                earlyOpening: false,
+                baitTypes: ["Live Shrimp", "Frozen Bait", "Crickets", "Salt & Freshwater Supplies"],
+                pricing: "Call for current prices",
+                website: null
+            }
+        ];
+
+        let currentFilter = 'all';
+
+        function renderShops(filteredShops) {
+            const grid = document.getElementById('shopsGrid');
+            grid.innerHTML = '';
+            
+            filteredShops.forEach(shop => {
+                const card = document.createElement('div');
+                card.className = 'shop-card';
+                card.innerHTML = `
+                    <div class="shop-name">
+                        ${shop.name}
+                        <span class="location-badge">${shop.city}</span>
+                    </div>
+                    ${shop.earlyOpening ? '<div class="hours-badge">🌅 Opens at 6 AM</div>' : ''}
+                    <div class="shop-info">
+                        <strong>📍 Address:</strong>
+                        <span><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(shop.address)}" target="_blank">${shop.address}</a></span>
+                    </div>
+                    <div class="shop-info">
+                        <strong>📞 Phone:</strong>
+                        <span><a href="tel:${shop.phone.replace(/[^0-9]/g, '')}">${shop.phone}</a></span>
+                    </div>
+                    <div class="shop-info">
+                        <strong>🕒 Hours:</strong>
+                        <span>${shop.hours}</span>
+                    </div>
+                    ${shop.website ? `<div class="shop-info">
+                        <strong>🌐 Website:</strong>
+                        <span><a href="https://${shop.website}" target="_blank">${shop.website}</a></span>
+                    </div>` : ''}
+                    <div class="shop-info">
+                        <strong>💰 Pricing:</strong>
+                        <span style="color: #764ba2; font-style: italic;">${shop.pricing}</span>
+                    </div>
+                    <div style="margin-top: 15px;">
+                        ${shop.baitTypes.map(bait => `<span class="tag">${bait}</span>`).join('')}
+                        ${shop.specialty ? `<span class="tag specialty-tag">⭐ ${shop.specialty}</span>` : ''}
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function filterShops() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            let filtered = shops;
+
+            if (currentFilter === 'early') {
+                filtered = filtered.filter(shop => shop.earlyOpening);
+            } else if (currentFilter !== 'all') {
+                filtered = filtered.filter(shop => shop.city === currentFilter);
+            }
+
+            if (searchTerm) {
+                filtered = filtered.filter(shop => 
+                    shop.name.toLowerCase().includes(searchTerm) ||
+                    shop.address.toLowerCase().includes(searchTerm) ||
+                    shop.city.toLowerCase().includes(searchTerm) ||
+                    shop.baitTypes.some(bait => bait.toLowerCase().includes(searchTerm))
+                );
+            }
+
+            renderShops(filtered);
+        }
+
+        document.getElementById('searchInput').addEventListener('input', filterShops);
+
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                e.target.classList.add('active');
+                currentFilter = e.target.dataset.filter;
+                filterShops();
+            });
+        });
+
+        renderShops(shops);
+    </script>
+</body>
+</html>
